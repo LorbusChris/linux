@@ -1204,6 +1204,8 @@ patternProperties:
     description: New Vision Display (Shenzhen) Co., Ltd.
   "^nexbox,.*":
     description: Nexbox
+  "^nexcomputer,.*":
+    description: Nex Computer LLC
   "^nexperia,.*":
     description: Nexperia B.V.
   "^nextthing,.*":
