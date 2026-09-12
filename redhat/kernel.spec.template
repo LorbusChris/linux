@@ -909,7 +909,7 @@ BuildRequires: binutils-%{_build_arch}-linux-gnu, gcc-%{_build_arch}-linux-gnu
 %endif
 
 # These below are required to build man pages
-%if %{with_perf}
+%if %{with_perf} || %{with_libperf}
 BuildRequires: xmlto
 %endif
 %if %{with_perf} || %{with_tools}
