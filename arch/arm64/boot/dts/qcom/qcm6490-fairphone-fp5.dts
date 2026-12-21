@@ -1137,7 +1137,7 @@
 };
 
 &mdss_dp_out {
-	data-lanes = <0 1>;
+	data-lanes = <0 1 2 3>;
 };
 
 &mdss_dsi {
@@ -1836,6 +1836,8 @@
 &usb_1_qmpphy {
 	vdda-phy-supply = <&vreg_l1b>;
 	vdda-pll-supply = <&vreg_l6b>;
+
+	mode-switch;
 
 	status = "okay";
 };
