@@ -335,6 +335,11 @@ static bool _dpu_rm_check_lm_and_get_connected_blks(struct dpu_rm *rm,
 	if (!topology->num_dspp)
 		return true;
 
+	if (!lm_cfg->dspp) {
+		DPU_DEBUG("LM_%d has no DSPP\n", lm_idx);
+		return false;
+	}
+
 	idx = lm_cfg->dspp - DSPP_0;
 	if (idx < 0 || idx >= ARRAY_SIZE(rm->dspp_blks) || !rm->dspp_blks[idx]) {
 		DPU_ERROR("LM_%d, invalid DSPP_%d\n", lm_idx, idx);
@@ -674,10 +679,8 @@ static int _dpu_rm_make_reservation(
 	int ret;
 
 	ret = _dpu_rm_reserve_lms(rm, global_state, crtc_id, topology);
-	if (ret) {
-		DPU_ERROR("unable to find appropriate mixers\n");
+	if (ret)
 		return ret;
-	}
 
 	if (topology->cwb_enabled) {
 		ret = _dpu_rm_reserve_cwb_mux_and_pingpongs(rm, global_state,
@@ -780,7 +783,7 @@ int dpu_rm_reserve(
 
 	ret = _dpu_rm_make_reservation(rm, global_state, crtc->base.id, topology);
 	if (ret)
-		DPU_ERROR("failed to reserve hw resources: %d\n", ret);
+		DPU_DEBUG("failed to reserve hw resources: %d\n", ret);
 
 	return ret;
 }
