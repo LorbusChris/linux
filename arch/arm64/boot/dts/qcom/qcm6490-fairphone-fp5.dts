@@ -262,6 +262,15 @@
 			no-map;
 		};
 
+		ramoops@a9000000 {
+			compatible = "ramoops";
+			reg = <0x0 0xa9000000 0x0 0x200000>;
+			console-size = <0x100000>;
+			record-size = <0x40000>;
+			ecc-size = <16>;
+			no-map;
+		};
+
 		removed_mem: removed@c0000000 {
 			reg = <0x0 0xc0000000 0x0 0x5100000>;
 			no-map;
