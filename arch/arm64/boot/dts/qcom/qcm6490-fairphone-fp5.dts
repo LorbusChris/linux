@@ -760,7 +760,14 @@
 };
 
 &cci0_i2c0 {
-	/* actuator@c (asahi-kasei,ak7377) */
+	camera_imx800_ak7377: actuator@c {
+		compatible = "asahi-kasei,ak7377", "asahi-kasei,ak7375";
+		reg = <0x0c>;
+
+		/* The lens module only takes VDD */
+		vdd-supply = <&vreg_l7p>;
+		vio-supply = <&vreg_l7p>;
+	};
 
 	camera@1a {
 		compatible = "sony,imx800";
@@ -781,6 +788,8 @@
 
 		orientation = <1>; /* Rear facing */
 		rotation = <270>;
+
+		lens-focus = <&camera_imx800_ak7377>;
 
 		port {
 			camera_imx800_ep: endpoint {
@@ -996,8 +1005,8 @@
 
 			vreg_l7p: ldo7 {
 				regulator-name = "vreg_l7p";
-				regulator-min-microvolt = <2700000>;
-				regulator-max-microvolt = <3000000>;
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
 			};
 		};
 	};
