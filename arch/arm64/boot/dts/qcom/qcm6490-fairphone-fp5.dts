@@ -902,6 +902,15 @@
 	};
 };
 
+/*
+ * There is no driver for it, CRYPTO_DEV_QCE is BROKEN. As the interconnect
+ * providers would wait for one, the maximum bandwidth votes from boot would
+ * never go away.
+ */
+&crypto {
+	status = "disabled";
+};
+
 &gcc {
 	protected-clocks = <GCC_CFG_NOC_LPASS_CLK>,
 			   <GCC_EDP_CLKREF_EN>,
