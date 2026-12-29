@@ -343,6 +343,8 @@ static void pmic_glink_ucsi_callback(const void *data, size_t len, void *priv)
 		break;
 	case UC_UCSI_USBC_NOTIFY_IND:
 		schedule_work(&ucsi->notify_work);
+		/* The interrupt alone does not end s2idle when something is plugged in */
+		pm_wakeup_hard_event(ucsi->dev);
 		break;
 	}
 }
@@ -418,6 +420,10 @@ static int pmic_glink_ucsi_probe(struct auxiliary_device *adev,
 
 	/* Make sure we destroy *after* pmic_glink unregister */
 	ret = devm_add_action_or_reset(dev, pmic_glink_ucsi_destroy, ucsi);
+	if (ret)
+		return ret;
+
+	ret = devm_device_init_wakeup(dev);
 	if (ret)
 		return ret;
 
