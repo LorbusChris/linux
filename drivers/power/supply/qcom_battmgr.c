@@ -311,6 +311,9 @@ struct qcom_battmgr_wireless {
 	unsigned int current_max;
 };
 
+/* At this level the notifications stay on in suspend, for a clean shutdown */
+#define BATTMGR_LOW_PERCENT		10
+
 struct qcom_battmgr {
 	struct device *dev;
 	struct pmic_glink_client *client;
@@ -336,6 +339,9 @@ struct qcom_battmgr {
 	struct qcom_battmgr_wireless wireless;
 
 	struct work_struct enable_work;
+
+	/* The battery notifications were left on for suspend */
+	bool low_in_suspend;
 
 	/*
 	 * @lock is used to prevent concurrent power supply requests to the
@@ -1285,6 +1291,8 @@ static void qcom_battmgr_notification(struct qcom_battmgr *battmgr,
 	case NOTIF_BAT_PROPERTY:
 	case NOTIF_BAT_CHARGING_STATE:
 		power_supply_changed(battmgr->bat_psy);
+		if (battmgr->low_in_suspend)
+			pm_wakeup_hard_event(&battmgr->bat_psy->dev);
 		break;
 	case NOTIF_USB_PROPERTY:
 		power_supply_changed(battmgr->usb_psy);
@@ -1870,6 +1878,13 @@ static int qcom_battmgr_suspend(struct device *dev)
 	if (!battmgr->service_up)
 		return 0;
 
+	/* On failure the last known level has to do */
+	qcom_battmgr_bat_sm8350_update(battmgr, POWER_SUPPLY_PROP_CAPACITY);
+	if (battmgr->status.percent <= BATTMGR_LOW_PERCENT) {
+		battmgr->low_in_suspend = true;
+		return 0;
+	}
+
 	ret = qcom_battmgr_set_notifications(battmgr, false);
 	if (ret)
 		dev_warn(dev, "failed to disable power notifications: %d\n", ret);
@@ -1883,6 +1898,8 @@ static int qcom_battmgr_resume(struct device *dev)
 
 	if (!qcom_battmgr_can_disable_notifications(battmgr))
 		return 0;
+
+	battmgr->low_in_suspend = false;
 
 	if (battmgr->service_up)
 		schedule_work(&battmgr->enable_work);
