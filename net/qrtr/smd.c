@@ -27,6 +27,10 @@ static int qcom_smd_qrtr_callback(struct rpmsg_device *rpdev,
 		return -EAGAIN;
 
 	rc = qrtr_endpoint_post(&qdev->ep, data, len);
+	/* An incoming call is only a message, so it has to end s2idle */
+	if (!rc)
+		pm_wakeup_hard_event(qdev->dev);
+
 	if (rc == -EINVAL) {
 		dev_err(qdev->dev, "invalid ipcrouter packet\n");
 		/* return 0 to let smd drop the packet */
@@ -68,6 +72,10 @@ static int qcom_smd_qrtr_probe(struct rpmsg_device *rpdev)
 	qdev->channel = rpdev->ept;
 	qdev->dev = &rpdev->dev;
 	qdev->ep.xmit = qcom_smd_qrtr_send;
+
+	rc = devm_device_init_wakeup(&rpdev->dev);
+	if (rc)
+		return rc;
 
 	rc = qrtr_endpoint_register(&qdev->ep, QRTR_EP_NID_AUTO);
 	if (rc)
